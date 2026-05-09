@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Markets Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0B0E;
+  --surface: #111318;
+  --surface2: #181B22;
+  --border: #1F2330;
+  --border2: #252A38;
+  --text: #F0EDE8;
+  --muted: #6B7280;
+  --muted2: #9CA3AF;
+  --gold: #C9A84C;
+  --gold-light: #E8C96A;
+  --gold-dim: rgba(201,168,76,0.12);
+  --gold-border: rgba(201,168,76,0.25);
+  --green: #22C55E;
+  --green-dim: rgba(34,197,94,0.1);
+  --red: #EF4444;
+  --red-dim: rgba(239,68,68,0.1);
+  --blue: #60A5FA;
+  --blue-dim: rgba(96,165,250,0.1);
+  --radius: 10px;
+}
+body.light-mode {
+  --bg: #F4F2EE;
+  --surface: #FFFFFF;
+  --surface2: #EDEAE4;
+  --border: #E2DDD6;
+  --border2: #D4CEC6;
+  --text: #1A1714;
+  --muted: #8C8880;
+  --muted2: #5C5852;
+  --gold-dim: rgba(201,168,76,0.1);
+  --gold-border: rgba(201,168,76,0.3);
+  --green-dim: rgba(34,197,94,0.08);
+  --red-dim: rgba(239,68,68,0.08);
+  --blue-dim: rgba(96,165,250,0.08);
+}
+.client-option { padding:9px 14px; font-size:13px; font-weight:500; color:var(--text); cursor:pointer; transition:background 0.1s; }
+.client-option:hover { background:var(--surface2); }
+.client-option.hidden { display:none; }
+.mode-toggle { display:flex; align-items:center; background:var(--surface2); border:1px solid var(--border2); border-radius:8px; padding:3px; gap:2px; }
+.mode-btn { padding:5px 14px; border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; border:none; background:none; color:var(--muted); font-family:'Inter',sans-serif; transition:all 0.15s; }
+.mode-btn.active { background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,0.2); }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+/* NAV */
+nav { height:58px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 28px; position:sticky; top:0; z-index:200; }
+.nav-left { display:flex; align-items:center; gap:32px; }
+.logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px; }
+.logo-dot { width:7px; height:7px; background:var(--gold); border-radius:50%; box-shadow:0 0 8px var(--gold); }
+.nav-links { display:flex; gap:2px; }
+.nav-link { padding:6px 14px; font-size:13px; font-weight:500; color:var(--muted); border-radius:6px; cursor:pointer; transition:all 0.15s; border:none; background:none; font-family:'Inter',sans-serif; }
+.nav-link:hover { color:var(--text); }
+.nav-link.active { color:var(--gold); background:var(--gold-dim); }
+.nav-right { display:flex; align-items:center; gap:12px; }
+.nav-badge { padding:5px 12px; background:var(--gold-dim); border:1px solid var(--gold-border); border-radius:20px; font-size:12px; font-weight:500; color:var(--gold); }
+.advisor-pill { display:flex; align-items:center; gap:9px; padding:5px 12px 5px 6px; background:var(--surface2); border:1px solid var(--border2); border-radius:20px; cursor:pointer; }
+.av { width:26px; height:26px; background:linear-gradient(135deg,var(--gold),#8B6914); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:#0A0B0E; }
+.advisor-pill span { font-size:13px; font-weight:500; }
+
+/* LAYOUT */
+.layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 58px); }
+
+/* SIDEBAR */
+.sidebar { background:var(--surface); border-right:1px solid var(--border); padding:20px 12px; display:flex; flex-direction:column; gap:2px; }
+.sidebar-section { font-size:10px; font-weight:600; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); padding:12px 10px 6px; }
+.sidebar-item { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; font-size:13px; font-weight:500; color:var(--muted2); cursor:pointer; transition:all 0.15s; }
+.sidebar-item:hover { color:var(--text); background:var(--surface2); }
+.sidebar:empty { display:none; }
+.sidebar-empty + main, .layout:has(.sidebar:empty) { grid-template-columns:1fr; }
+.sidebar-item .icon { font-size:15px; width:18px; text-align:center; }
+.sidebar-badge { margin-left:auto; background:var(--gold); color:#0A0B0E; font-size:10px; font-weight:700; padding:1px 7px; border-radius:10px; }
+.sidebar-badge.green { background:var(--green); }
+.sidebar-divider { height:1px; background:var(--border); margin:8px 10px; }
+
+/* MAIN */
+main { padding:28px 32px; overflow-y:auto; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* PAGE HEADER */
+.page-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:24px; }
+.page-title { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:300; letter-spacing:-0.3px; line-height:1; }
+.page-title em { font-style:italic; color:var(--gold); }
+.page-meta { font-size:13px; color:var(--muted); margin-top:5px; }
+.header-actions { display:flex; gap:10px; align-items:center; }
+
+/* BUTTONS */
+.btn { padding:9px 18px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:none; font-family:'Inter',sans-serif; transition:all 0.15s; }
+.btn-ghost { background:var(--surface2); color:var(--muted2); border:1px solid var(--border2); }
+.btn-ghost:hover { color:var(--text); }
+.btn-gold { background:var(--gold); color:#0A0B0E; font-weight:600; }
+.btn-gold:hover { background:var(--gold-light); }
+
+/* STATS */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; position:relative; overflow:hidden; }
+.stat::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); opacity:0; transition:opacity 0.2s; }
+.stat:hover::before { opacity:1; }
+.stat-label { font-size:11px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
+.stat-val { font-family:'Inter',sans-serif; font-size:24px; font-weight:600; letter-spacing:-0.5px; }
+.stat-sub { font-size:12px; color:var(--green); margin-top:3px; }
+.stat-sub.neutral { color:var(--muted2); }
+
+/* FILTERS */
+.filters { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+.filter-pill { padding:6px 14px; border-radius:20px; font-size:12.5px; font-weight:500; border:1px solid var(--border2); background:none; color:var(--muted2); cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.15s; }
+.filter-pill:hover { border-color:var(--gold-border); color:var(--gold); }
+.filter-pill.active { background:var(--gold-dim); border-color:var(--gold-border); color:var(--gold); }
+.filter-sep { width:1px; height:20px; background:var(--border2); margin:0 4px; }
+.search-wrap { margin-left:auto; position:relative; }
+.search-input { background:var(--surface2); border:1px solid var(--border2); border-radius:8px; padding:7px 14px 7px 34px; font-size:13px; color:var(--text); font-family:'Inter',sans-serif; width:200px; outline:none; transition:border-color 0.15s; }
+.search-input:focus { border-color:var(--gold-border); }
+.search-input::placeholder { color:var(--muted); }
+.search-icon { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; }
+
+/* DEAL GRID */
+.deal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.deal-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; transition:all 0.2s; border-left-width:3px; }
+.deal-card:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,0.15),0 0 0 1px var(--gold-border); border-color:var(--gold-border); }
+.deal-header { padding:18px 18px 14px; display:flex; align-items:flex-start; gap:12px; }
+.deal-logo { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; flex-shrink:0; }
+.deal-title-wrap { flex:1; min-width:0; }
+.deal-name { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.deal-sector { font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.deal-status { padding:3px 9px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap; flex-shrink:0; align-self:flex-start; }
+.status-open { background:var(--green-dim); color:var(--green); }
+.status-closing { background:rgba(251,191,36,0.1); color:#FBB024; }
+.status-closed { background:var(--surface2); color:var(--muted); }
+.deal-body { padding:0 18px 16px; }
+.deal-desc { font-size:12.5px; color:var(--muted2); line-height:1.5; margin-bottom:14px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.deal-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.dm-label { font-size:10px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; }
+.dm-val { font-size:14px; font-weight:600; }
+.dm-val.gold { color:var(--gold); }
+.deal-progress { margin-bottom:14px; }
+.progress-top { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-bottom:5px; }
+.progress-track { height:3px; background:var(--border2); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-light)); border-radius:2px; }
+.deal-footer { padding:12px 18px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.deal-tags { display:flex; gap:6px; flex-wrap:nowrap; }
+.tag { padding:3px 8px; border-radius:4px; font-size:11px; font-weight:500; background:var(--surface2); color:var(--muted2); border:1px solid var(--border2); white-space:nowrap; }
+.deal-action { font-size:12px; font-weight:600; color:var(--gold); cursor:pointer; }
+.deal-action:hover { color:var(--gold-light); }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); z-index:300; display:none; align-items:flex-start; justify-content:center; padding:40px 20px; overflow-y:auto; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border2); border-radius:16px; width:100%; max-width:820px; position:relative; animation:modalIn 0.2s ease; }
+@keyframes modalIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.modal-close { position:absolute; top:16px; right:16px; width:32px; height:32px; background:var(--surface2); border:1px solid var(--border2); border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; color:var(--muted); z-index:10; transition:all 0.15s; }
+.modal-close:hover { color:var(--text); }
+.modal-hero { padding:28px 28px 0; display:flex; gap:20px; align-items:flex-start; }
+.modal-logo { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; flex-shrink:0; background:var(--surface2); border:1px solid var(--border2); color:var(--text); }
+.modal-hero-text { flex:1; }
+.modal-company { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; letter-spacing:-0.3px; }
+.modal-tagline { font-size:13px; color:var(--muted2); margin-top:4px; line-height:1.5; }
+.modal-hero-right { text-align:right; flex-shrink:0; padding-right:48px; }
+.modal-val { font-family:'Inter',sans-serif; font-size:22px; font-weight:700; color:var(--gold); }
+.modal-val-label { font-size:11px; color:var(--muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px; }
+.modal-tabs { display:flex; gap:2px; padding:20px 28px 0; border-bottom:1px solid var(--border); }
+.modal-tab { padding:8px 16px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; transition:all 0.15s; margin-bottom:-1px; }
+.modal-tab:hover { color:var(--text); }
+.modal-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+.modal-body { padding:24px 28px; }
+.modal-tab-panel { display:none; }
+.modal-tab-panel.active { display:block; }
+
+/* INFO GRID */
+.info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+.info-box { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.info-box-label { font-size:11px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.7px; margin-bottom:6px; }
+.info-box-val { font-size:18px; font-weight:600; font-family:'Inter',sans-serif; }
+.info-box-val.gold { color:var(--gold); font-size:20px; font-weight:700; }
+
+.section-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:10px; }
+.deal-overview { font-size:13.5px; color:var(--muted2); line-height:1.7; margin-bottom:22px; }
+
+.highlights { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+.highlight { display:flex; align-items:flex-start; gap:10px; padding:12px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; }
+.highlight-icon { font-size:16px; margin-top:1px; }
+.highlight-text { font-size:13px; color:var(--muted2); line-height:1.4; }
+.highlight-text strong { color:var(--text); font-weight:500; display:block; font-size:11px; margin-bottom:2px; text-transform:uppercase; letter-spacing:0.5px; }
+
+/* AI SUMMARY */
+.ai-summary { background:linear-gradient(135deg,rgba(201,168,76,0.05),rgba(201,168,76,0.02)); border:1px solid var(--gold-border); border-radius:10px; padding:16px 18px; margin-bottom:20px; }
+.ai-label { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
+.ai-dot { width:6px; height:6px; background:var(--gold); border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.ai-text { font-size:13px; color:var(--muted2); line-height:1.65; }
+
+/* INVEST */
+.invest-panel { background:var(--surface2); border:1px solid var(--border2); border-radius:12px; padding:22px; }
+.invest-title { font-size:15px; font-weight:600; margin-bottom:18px; }
+.form-row { margin-bottom:16px; }
+.form-label { font-size:12px; font-weight:500; color:var(--muted2); margin-bottom:6px; display:block; }
+.form-input { width:100%; background:var(--surface); border:1px solid var(--border2); border-radius:8px; padding:10px 14px; font-size:14px; font-weight:500; color:var(--text); font-family:'Inter',sans-serif; outline:none; transition:border-color 0.15s; }
+.form-input:focus { border-color:var(--gold-border); }
+.amount-wrap { position:relative; }
+.amount-prefix { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--gold); font-weight:600; font-size:14px; }
+.amount-wrap .form-input { padding-left:26px; }
+.amount-presets { display:flex; gap:8px; margin-top:8px; }
+.preset { padding:5px 12px; border:1px solid var(--border2); border-radius:6px; font-size:12px; font-weight:500; color:var(--muted2); cursor:pointer; background:none; font-family:'Inter',sans-serif; transition:all 0.15s; }
+.preset:hover { border-color:var(--gold-border); color:var(--gold); }
+.form-select { width:100%; background:var(--surface); border:1px solid var(--border2); border-radius:8px; padding:10px 14px; font-size:14px; color:var(--text); font-family:'Inter',sans-serif; outline:none; cursor:pointer; appearance:none; }
+.suitability-check { display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--green-dim); border:1px solid rgba(34,197,94,0.2); border-radius:8px; margin-bottom:16px; font-size:13px; color:var(--green); font-weight:500; }
+.invest-summary { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:16px; }
+.invest-line { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:4px 0; }
+.invest-line .key { color:var(--muted); }
+.invest-line .val { font-weight:500; }
+.invest-line.total { border-top:1px solid var(--border); margin-top:8px; padding-top:10px; }
+.invest-line.total .key { color:var(--text); font-weight:600; }
+.invest-line.total .val { color:var(--gold); font-size:15px; font-weight:600; }
+.btn-invest { width:100%; padding:13px; background:var(--gold); color:#0A0B0E; border:none; border-radius:9px; font-size:14px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; transition:all 0.15s; letter-spacing:0.3px; }
+.btn-invest:hover { background:var(--gold-light); transform:translateY(-1px); box-shadow:0 4px 16px rgba(201,168,76,0.25); }
+.disclaimer { font-size:11px; color:var(--muted); margin-top:10px; line-height:1.5; text-align:center; }
+
+/* TABLE */
+.table-wrap { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:24px; }
+.table-header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.table-title { font-size:14px; font-weight:600; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; padding:10px 20px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); background:var(--surface2); border-bottom:1px solid var(--border); }
+td { padding:14px 20px; font-size:13.5px; border-bottom:1px solid var(--border); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,0.015); }
+.td-company { display:flex; align-items:center; gap:10px; }
+.td-logo { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+.td-name { font-weight:500; }
+.td-sector { font-size:11px; color:var(--muted); }
+.pill { display:inline-block; padding:3px 9px; border-radius:4px; font-size:11px; font-weight:600; }
+.pill-green { background:var(--green-dim); color:var(--green); }
+.pill-yellow { background:rgba(251,191,36,0.1); color:#FBB024; }
+.pill-muted { background:var(--surface2); color:var(--muted2); }
+.pill-blue { background:var(--blue-dim); color:var(--blue); }
+.td-gain { color:var(--green); font-weight:500; }
+
+/* WORKFLOW TRACKER */
+.workflow-tracker { background:var(--surface2); border:1px solid var(--border2); border-radius:12px; padding:20px 22px; margin-bottom:20px; }
+.workflow-title { font-size:13px; font-weight:600; margin-bottom:16px; }
+.workflow-steps { display:flex; align-items:flex-start; gap:0; position:relative; }
+.workflow-step { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+.workflow-step:not(:last-child)::after { content:''; position:absolute; top:11px; left:50%; width:100%; height:2px; background:var(--border2); z-index:0; }
+.workflow-step.done:not(:last-child)::after { background:var(--green); }
+.workflow-step.active:not(:last-child)::after { background:var(--border2); }
+.ws-dot { width:22px; height:22px; border-radius:50%; border:2px solid var(--border2); background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; z-index:1; position:relative; flex-shrink:0; }
+.workflow-step.done .ws-dot { background:var(--green); border-color:var(--green); color:#0A0B0E; }
+.workflow-step.active .ws-dot { background:var(--gold); border-color:var(--gold); color:#0A0B0E; box-shadow:0 0 8px rgba(201,168,76,0.4); }
+.workflow-step.pending .ws-dot { background:var(--surface2); border-color:var(--border2); color:var(--muted); }
+.ws-label { font-size:11px; font-weight:500; margin-top:7px; text-align:center; line-height:1.3; }
+.workflow-step.done .ws-label { color:var(--green); }
+.workflow-step.active .ws-label { color:var(--gold); }
+.workflow-step.pending .ws-label { color:var(--muted); }
+.ws-sub { font-size:10px; color:var(--muted); text-align:center; margin-top:2px; }
+
+/* ONBOARDING CHECKLIST */
+.onboarding-checklist { background:var(--surface2); border:1px solid var(--border2); border-radius:12px; padding:18px 20px; margin-bottom:20px; }
+.oc-title { font-size:13px; font-weight:600; margin-bottom:14px; }
+.oc-item { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); }
+.oc-item:last-child { border-bottom:none; }
+.oc-left { display:flex; align-items:center; gap:10px; }
+.oc-check { width:18px; height:18px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; flex-shrink:0; }
+.oc-check.done { background:var(--green-dim); color:var(--green); border:1px solid rgba(34,197,94,0.3); }
+.oc-check.active { background:var(--gold-dim); color:var(--gold); border:1px solid var(--gold-border); }
+.oc-check.pending { background:var(--surface); color:var(--muted); border:1px solid var(--border2); }
+.oc-name { font-size:13px; font-weight:500; }
+.oc-desc { font-size:11px; color:var(--muted); margin-top:1px; }
+.oc-status { font-size:11px; font-weight:600; padding:3px 9px; border-radius:4px; }
+.oc-status.done { background:var(--green-dim); color:var(--green); }
+.oc-status.active { background:var(--gold-dim); color:var(--gold); }
+.oc-status.pending { background:var(--surface); color:var(--muted); border:1px solid var(--border2); }
+.doc-row { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; }
+.doc-info { display:flex; align-items:center; gap:12px; }
+.doc-icon { font-size:20px; }
+.doc-name { font-size:13.5px; font-weight:500; }
+.doc-meta { font-size:12px; color:var(--muted); }
+
+/* SUCCESS */
+.success-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(8px); z-index:400; display:none; align-items:center; justify-content:center; }
+.success-overlay.open { display:flex; }
+.success-card { background:var(--surface); border:1px solid var(--gold-border); border-radius:20px; padding:48px; text-align:center; max-width:400px; animation:modalIn 0.25s ease; }
+.success-icon { width:64px; height:64px; background:linear-gradient(135deg,var(--gold),#8B6914); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 20px; box-shadow:0 0 32px rgba(201,168,76,0.3); }
+.success-title { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; margin-bottom:8px; }
+.success-sub { font-size:13.5px; color:var(--muted2); line-height:1.6; margin-bottom:24px; }
+.success-ref { font-size:12px; color:var(--muted); background:var(--surface2); padding:6px 14px; border-radius:6px; display:inline-block; margin-bottom:24px; font-family:monospace; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <div class="logo"><div class="logo-dot"></div>Platform</div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-link active" onclick="showPage('browse')">Private Markets</button>
+      <button class="nav-link" onclick="showPage('portfolio')">Portfolio</button>
+      <button class="nav-link" onclick="showPage('clients')">Clients</button>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-dark" onclick="setMode('dark')">Dark</button>
+      <button class="mode-btn" id="btn-light" onclick="setMode('light')">Light</button>
+    </div>
+    <div style="position:relative" id="client-search-wrap">
+      <input id="client-search-input" type="text" placeholder="My Account" autocomplete="off"
+        style="background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:6px 32px 6px 12px;font-size:13px;font-weight:500;color:var(--text);font-family:'Inter',sans-serif;outline:none;width:180px;cursor:pointer"
+        onfocus="showClientDropdown()" oninput="filterClientDropdown(this.value)">
+      <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:10px;pointer-events:none">▾</span>
+      <div id="client-dropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:0;width:220px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.3);z-index:500;overflow:hidden">
+        <div class="client-option" data-value="self" onclick="pickClient('self','My Account')">My Account</div>
+        <div class="client-option" data-value="sarah" onclick="pickClient('sarah','Sarah Chen')">Sarah Chen</div>
+        <div class="client-option" data-value="michael" onclick="pickClient('michael','Michael Torres')">Michael Torres</div>
+        <div class="client-option" data-value="jennifer" onclick="pickClient('jennifer','Jennifer Walsh')">Jennifer Walsh</div>
+        <div class="client-option" data-value="robert" onclick="pickClient('robert','Robert Kim')">Robert Kim</div>
+      </div>
+    </div>
+    <div class="advisor-pill"><div class="av">JE</div><span>Jack Edell</span></div>
+  </div>
+</nav>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+
+  <main>
+
+    <!-- BROWSE -->
+    <div id="page-browse" class="page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Private Market <em>Opportunities</em></div>
+          <div class="page-meta">6 active SPVs · Powered by Monark Markets · Updated 2 min ago</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-gold">+ Nominate Deal</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat"><div class="stat-label">Total AUM in Alts</div><div class="stat-val">$4.2M</div><div class="stat-sub">↑ 18% this quarter</div></div>
+        <div class="stat"><div class="stat-label">Clients Invested</div><div class="stat-val">12</div><div class="stat-sub neutral">Across 6 deals</div></div>
+        <div class="stat"><div class="stat-label">Open Deals</div><div class="stat-val">4</div><div class="stat-sub">2 closing this month</div></div>
+        <div class="stat"><div class="stat-label">Pending Actions</div><div class="stat-val" style="color:var(--gold)">3</div><div class="stat-sub" style="color:var(--gold)">Signatures & KYC due</div></div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-pill active" onclick="setFilter(this,'all')">All</button>
+        <button class="filter-pill" onclick="setFilter(this,'open')">Open</button>
+        <button class="filter-pill" onclick="setFilter(this,'closing')">Closing Soon</button>
+        <button class="filter-pill" onclick="setFilter(this,'closed')">Closed</button>
+        <div class="filter-sep"></div>
+        <button class="filter-pill" onclick="setFilter(this,'ai')">AI & ML</button>
+        <button class="filter-pill" onclick="setFilter(this,'fintech')">Fintech</button>
+        <button class="filter-pill" onclick="setFilter(this,'health')">Health Tech</button>
+        <button class="filter-pill" onclick="setFilter(this,'climate')">Climate Tech</button>
+        <button class="filter-pill" onclick="setFilter(this,'defense')">Defense Tech</button>
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input class="search-input" type="text" placeholder="Search deals..." oninput="searchDeals(this.value)">
+        </div>
+      </div>
+
+      <div class="deal-grid" id="deal-grid">
+        <div class="deal-card" onclick="openDeal('anthropic')" data-sector="ai" data-status="open" style="border-left-color:var(--gold)">
+          <div class="deal-header">
+            <div class="deal-title-wrap">
+              <div class="deal-name">Anthropic</div>
+              <div class="deal-sector">AI Safety · San Francisco</div>
+              <div style="margin-top:6px"><span class="deal-status status-open">Open</span></div>
+            </div>
+          </div>
+          <div class="deal-body">
+            <div class="deal-metrics">
+              <div><div class="dm-label">Valuation</div><div class="dm-val">$18B</div></div>
+              <div><div class="dm-label">Min. Invest</div><div class="dm-val">$25K</div></div>
+              <div><div class="dm-label">Close Date</div><div class="dm-val">Jul 31, 2026</div></div>
+            </div>
+            <div class="deal-progress">
+              <div class="progress-top"><span>$3.2M raised</span><span>$5M target</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:64%"></div></div>
+            </div>
+          </div>
+          <div class="deal-footer"><div class="deal-tags"><div class="tag">Pre-IPO</div><div class="tag">Series E</div></div></div>
+        </div>
+
+        <div class="deal-card" onclick="openDeal('stripe')" data-sector="fintech" data-status="closing" style="border-left-color:var(--gold)">
+          <div class="deal-header">
+            <div class="deal-title-wrap">
+              <div class="deal-name">Stripe</div>
+              <div class="deal-sector">Fintech · San Francisco</div>
+              <div style="margin-top:6px"><span class="deal-status status-closing">Closing Jun 15</span></div>
+            </div>
+          </div>
+          <div class="deal-body">
+            <div class="deal-metrics">
+              <div><div class="dm-label">Valuation</div><div class="dm-val">$65B</div></div>
+              <div><div class="dm-label">Min. Invest</div><div class="dm-val">$50K</div></div>
+              <div><div class="dm-label">Close Date</div><div class="dm-val">Jun 15, 2026</div></div>
+            </div>
+            <div class="deal-progress">
+              <div class="progress-top"><span>$8.1M raised</span><span>$10M target</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:81%"></div></div>
+            </div>
+          </div>
+          <div class="deal-footer"><div class="deal-tags"><div class="tag">Pre-IPO</div><div class="tag">Growth</div></div></div>
+        </div>
+
+        <div class="deal-card" onclick="openDeal('spacex')" data-sector="defense" data-status="open" style="border-left-color:var(--gold)">
+          <div class="deal-header">
+            <div class="deal-title-wrap">
+              <div class="deal-name">SpaceX</div>
+              <div class="deal-sector">Aerospace · Hawthorne, CA</div>
+              <div style="margin-top:6px"><span class="deal-status status-open">Open</span></div>
+            </div>
+          </div>
+          <div class="deal-body">
+            <div class="deal-metrics">
+              <div><div class="dm-label">Valuation</div><div class="dm-val">$210B</div></div>
+              <div><div class="dm-label">Min. Invest</div><div class="dm-val">$100K</div></div>
+              <div><div class="dm-label">Close Date</div><div class="dm-val">No Close Date</div></div>
+            </div>
+            <div class="deal-progress">
+              <div class="progress-top"><span>$12.4M raised</span><span>$20M target</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:62%"></div></div>
+            </div>
+          </div>
+          <div class="deal-footer"><div class="deal-tags"><div class="tag">Pre-IPO</div><div class="tag">Late Stage</div></div></div>
+        </div>
+
+        <div class="deal-card" onclick="openDeal('databricks')" data-sector="ai" data-status="open" style="border-left-color:var(--gold)">
+          <div class="deal-header">
+            <div class="deal-title-wrap">
+              <div class="deal-name">Databricks</div>
+              <div class="deal-sector">AI Infrastructure · San Francisco</div>
+              <div style="margin-top:6px"><span class="deal-status status-open">Open</span></div>
+            </div>
+          </div>
+          <div class="deal-body">
+            <div class="deal-metrics">
+              <div><div class="dm-label">Valuation</div><div class="dm-val">$62B</div></div>
+              <div><div class="dm-label">Min. Invest</div><div class="dm-val">$25K</div></div>
+              <div><div class="dm-label">Close Date</div><div class="dm-val">Aug 15, 2026</div></div>
+            </div>
+            <div class="deal-progress">
+              <div class="progress-top"><span>$4.8M raised</span><span>$8M target</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:60%"></div></div>
+            </div>
+          </div>
+          <div class="deal-footer"><div class="deal-tags"><div class="tag">Pre-IPO</div><div class="tag">Series I</div></div></div>
+        </div>
+
+        <div class="deal-card" onclick="openDeal('revolution')" data-sector="health" data-status="open" style="border-left-color:var(--gold)">
+          <div class="deal-header">
+            <div class="deal-title-wrap">
+              <div class="deal-name">Revolution Medicines</div>
+              <div class="deal-sector">Health Tech · Redwood City</div>
+              <div style="margin-top:6px"><span class="deal-status status-open">Open</span></div>
+            </div>
+          </div>
+          <div class="deal-body">
+            <div class="deal-metrics">
+              <div><div class="dm-label">Valuation</div><div class="dm-val">$4.2B</div></div>
+              <div><div class="dm-label">Min. Invest</div><div class="dm-val">$25K</div></div>
+              <div><div class="dm-label">Close Date</div><div class="dm-val">Sep 30, 2026</div></div>
+            </div>
+            <div class="deal-progress">
+              <div class="progress-top"><span>$1.9M raised</span><span>$4M target</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:47%"></div></div>
+            </div>
+          </div>
+          <div class="deal-footer"><div class="deal-tags"><div class="tag">Pre-IPO</div><div class="tag">Biotech</div></div></div>
+        </div>
+
+        <div class="deal-card" data-sector="climate" data-status="closed" style="opacity:0.55;pointer-events:none;border-left-color:var(--gold)">
+          <div class="deal-header">
+            <div class="deal-title-wrap">
+              <div class="deal-name">Climeworks</div>
+              <div class="deal-sector">Climate Tech · Switzerland</div>
+              <div style="margin-top:6px"><span class="deal-status status-closed">Closed</span></div>
+            </div>
+          </div>
+          <div class="deal-body">
+            <div class="deal-metrics">
+              <div><div class="dm-label">Valuation</div><div class="dm-val">$1.8B</div></div>
+              <div><div class="dm-label">Raised</div><div class="dm-val">$6M</div></div>
+              <div><div class="dm-label">Final IRR</div><div class="dm-val">22%</div></div>
+            </div>
+            <div class="deal-progress">
+              <div class="progress-top"><span>$6M raised</span><span>$6M target</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:100%;background:var(--muted)"></div></div>
+            </div>
+          </div>
+          <div class="deal-footer"><div class="deal-tags"><div class="tag">Closed</div><div class="tag">Climate</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO -->
+    <div id="page-portfolio" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Client <em>Portfolio</em></div>
+          <div class="page-meta" id="portfolio-meta">Select a client to view their alternative positions</div>
+        </div>
+        <div class="header-actions"><button class="btn btn-ghost">⬇ Export Report</button></div>
+      </div>
+
+      <!-- CLIENT SELECTOR -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px">Search Client</div>
+            <div style="position:relative">
+              <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px">⌕</span>
+              <input class="form-input" type="text" placeholder="Search by name..." style="padding-left:32px;width:100%" oninput="searchPortfolioClient(this.value)">
+            </div>
+          </div>
+          <div style="flex:1;min-width:200px">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:8px">Or Select Client</div>
+            <select class="form-select" onchange="selectPortfolioClient(this.value)">
+              <option value="all">All Clients — Aggregate View</option>
+              <option value="sarah">Sarah Chen — $2.4M AUM</option>
+              <option value="michael">Michael Torres — $1.1M AUM</option>
+              <option value="jennifer">Jennifer Walsh — $890K AUM</option>
+              <option value="robert">Robert Kim — $3.2M AUM</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENT SNAPSHOT (shown when specific client selected) -->
+      <div id="client-snapshot" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--gold-dim);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold)" id="snapshot-avatar"></div>
+            <div>
+              <div style="font-size:15px;font-weight:600" id="snapshot-name"></div>
+              <div style="font-size:12px;color:var(--muted)" id="snapshot-aum"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:24px;flex-wrap:wrap">
+            <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Accreditation</div><div id="snapshot-accred" style="font-size:13px;font-weight:500"></div></div>
+            <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">KYC</div><div id="snapshot-kyc" style="font-size:13px;font-weight:500"></div></div>
+            <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Subscription</div><div id="snapshot-sub" style="font-size:13px;font-weight:500"></div></div>
+            <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Eligibility</div><div id="snapshot-eligible" style="font-size:13px;font-weight:500"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat"><div class="stat-label">Total Invested</div><div class="stat-val" id="p-stat-invested">$4.2M</div><div class="stat-sub" id="p-stat-invested-sub">Across 5 deals</div></div>
+        <div class="stat"><div class="stat-label">Unrealized Gain</div><div class="stat-val" id="p-stat-gain" style="color:var(--green)">+$841K</div><div class="stat-sub">↑ +20.0% portfolio</div></div>
+        <div class="stat"><div class="stat-label">Positions</div><div class="stat-val" id="p-stat-positions">5</div><div class="stat-sub neutral" id="p-stat-positions-sub">Active & closed</div></div>
+        <div class="stat"><div class="stat-label">Avg. Hold Period</div><div class="stat-val">14 mo</div><div class="stat-sub neutral">Expected exit 2026</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title" id="portfolio-table-title">All Client Positions</div><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">Filter</button></div>
+        <table>
+          <thead><tr><th>Company</th><th>Stage</th><th>Invested</th><th>Current Val.</th><th>Return</th><th>TVPI</th><th>IRR</th><th>Workflow</th></tr></thead>
+          <tbody id="portfolio-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="page-dashboard" class="page"><div style="padding:80px 0;text-align:center;color:var(--muted)"><div style="font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:8px;color:var(--text)">Dashboard</div><div style="font-size:13px">Navigate to Private Markets to explore deals</div></div></div>
+    <div id="page-clients" class="page"><div style="padding:80px 0;text-align:center;color:var(--muted)"><div style="font-family:'Cormorant Garamond',serif;font-size:28px;margin-bottom:8px;color:var(--text)">Clients</div><div style="font-size:13px">Client management view</div></div></div>
+  </main>
+</div>
+
+<!-- DEAL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-close" onclick="closeModalDirect()">✕</div>
+    <div class="modal-hero" style="padding:28px 28px 0">
+      <div class="modal-hero-text">
+        <div class="modal-company" id="modal-company"></div>
+        <div class="modal-tagline" id="modal-tagline"></div>
+        <div id="modal-client-context" style="margin-top:8px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
+          <span style="color:var(--muted)">Viewing as:</span>
+          <span id="modal-client-name" style="font-weight:500;color:var(--text)"></span>
+          <span id="modal-client-status" style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px"></span>
+        </div>
+      </div>
+      <div class="modal-hero-right">
+        <div class="modal-val-label">Close Date</div>
+        <div class="modal-val" id="modal-val" style="font-size:20px"></div>
+        <div style="margin-top:6px" id="modal-status-badge"></div>
+      </div>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" onclick="switchTab(this,'overview')">Overview</div>
+      <div class="modal-tab" onclick="switchTab(this,'resources')">Client Resources</div>
+      <div class="modal-tab" onclick="switchTab(this,'docs')">Documents</div>
+      <div class="modal-tab" onclick="switchTab(this,'invest')">Invest</div>
+    </div>
+    <div class="modal-body">
+
+      <div class="modal-tab-panel active" id="tab-overview">
+        <div class="info-grid" id="modal-info-grid"></div>
+        <div class="ai-summary">
+          <div class="ai-label"><div class="ai-dot"></div>AI Deal Summary</div>
+          <div class="ai-text" id="modal-ai-text"></div>
+        </div>
+        <div class="section-title">About the Company</div>
+        <div class="deal-overview" id="modal-overview"></div>
+        <div class="section-title">Investment Highlights</div>
+        <div class="highlights" id="modal-highlights"></div>
+      </div>
+
+      <div class="modal-tab-panel" id="tab-invest">
+
+        <!-- STEP 1: SELECT CLIENT -->
+        <div class="invest-panel" style="margin-bottom:16px">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px">Investing On Behalf Of</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border2);border-radius:8px">
+            <div>
+              <div style="font-size:14px;font-weight:600" id="invest-client-name">My Account</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">To change client, use the selector in the top nav</div>
+            </div>
+            <div id="invest-client-status-badge" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px"></div>
+          </div>
+        </div>
+
+        <!-- STEP 2: CLIENT ONBOARDING STATUS (dynamic) -->
+        <div class="onboarding-checklist" id="client-onboarding">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div class="oc-title" style="margin-bottom:0">Client Onboarding Status</div>
+            <div id="client-eligible-badge"></div>
+          </div>
+          <div class="oc-item">
+            <div class="oc-left"><div class="oc-check" id="oc-accred-check">✓</div><div><div class="oc-name">Accreditation</div><div class="oc-desc" id="oc-accred-desc"></div></div></div>
+            <span class="oc-status" id="oc-accred-status"></span>
+          </div>
+          <div class="oc-item">
+            <div class="oc-left"><div class="oc-check" id="oc-suitability-check">✓</div><div><div class="oc-name">Suitability Review</div><div class="oc-desc" id="oc-suitability-desc"></div></div></div>
+            <span class="oc-status" id="oc-suitability-status"></span>
+          </div>
+          <div class="oc-item">
+            <div class="oc-left"><div class="oc-check" id="oc-kyc-check">!</div><div><div class="oc-name">KYC Verification</div><div class="oc-desc" id="oc-kyc-desc"></div></div></div>
+            <span class="oc-status" id="oc-kyc-status"></span>
+          </div>
+          <div class="oc-item" style="border-bottom:none">
+            <div class="oc-left"><div class="oc-check" id="oc-sub-check">—</div><div><div class="oc-name">Subscription Agreement</div><div class="oc-desc" id="oc-sub-desc"></div></div></div>
+            <span class="oc-status" id="oc-sub-status"></span>
+          </div>
+        </div>
+
+        <!-- STEP 3: SUBSCRIPTION WORKFLOW -->
+        <div class="workflow-tracker" id="workflow-tracker">
+          <div class="workflow-title">Subscription Workflow</div>
+          <div class="workflow-steps" id="workflow-steps"></div>
+        </div>
+
+        <!-- STEP 4: COMMIT CAPITAL (only if eligible) -->
+        <div id="commit-panel">
+          <div class="invest-panel">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px">Step 2 — Commit Capital</div>
+            <div id="invest-suitability-banner" style="margin-bottom:16px"></div>
+            <div class="form-row">
+              <label class="form-label">Investment Amount</label>
+              <div class="amount-wrap">
+                <span class="amount-prefix">$</span>
+                <input class="form-input" type="number" id="invest-amount" value="25000" min="25000" oninput="updateSummary()">
+              </div>
+              <div class="amount-presets">
+                <button class="preset" onclick="setAmount(25000)">$25K</button>
+                <button class="preset" onclick="setAmount(50000)">$50K</button>
+                <button class="preset" onclick="setAmount(100000)">$100K</button>
+                <button class="preset" onclick="setAmount(250000)">$250K</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Account</label>
+              <select class="form-select" id="account-select"></select>
+            </div>
+            <div class="invest-summary">
+              <div class="invest-line"><span class="key">Investment Amount</span><span class="val" id="sum-amount">$25,000</span></div>
+              <div class="invest-line"><span class="key">Platform Fee (0.5%)</span><span class="val" id="sum-fee">$125</span></div>
+              <div class="invest-line"><span class="key">SPV Management Fee</span><span class="val">1.5% / yr</span></div>
+              <div class="invest-line"><span class="key">Carry</span><span class="val">20%</span></div>
+              <div class="invest-line total"><span class="key">Total Commitment</span><span class="val" id="sum-total">$25,125</span></div>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Suitability Notes <span style="color:var(--muted);font-weight:400">(compliance record)</span></label>
+              <textarea class="form-input" rows="2" placeholder="Note why this investment is appropriate for this client — e.g. long-term horizon, high risk tolerance, diversification objective..." style="resize:none;line-height:1.5;font-size:13px"></textarea>
+            </div>
+            <button class="btn-invest" id="commit-btn" onclick="submitInvestment()">Review & Commit Capital →</button>
+            <div class="disclaimer">For accredited investors only. This investment involves risk including possible loss of principal. Past performance is not indicative of future results.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-tab-panel" id="tab-resources">
+        <div style="margin-bottom:16px">
+          <div class="section-title" style="margin-bottom:4px">For Your Clients</div>
+          <div style="font-size:13px;color:var(--muted2);margin-bottom:16px">Plain-language materials you can share directly with clients to explain this investment.</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Investment Overview — Plain Language Summary</div><div class="doc-meta">PDF · 1 page · Shareable with clients</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+            <div class="doc-row"><div class="doc-info"><div><div class="doc-name">What is a Pre-IPO SPV? — Client FAQ</div><div class="doc-meta">PDF · 2 pages · Shareable with clients</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+            <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Risk & Liquidity Explainer</div><div class="doc-meta">PDF · 1 page · Shareable with clients</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+            <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Fee Disclosure Summary</div><div class="doc-meta">PDF · 1 page · Management fee, carry, platform fee breakdown</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+            <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Comparable Returns Context</div><div class="doc-meta">PDF · 2 pages · Pre-IPO vs public market benchmarks</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+          </div>
+        </div>
+        <div style="background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:10px;padding:14px 16px">
+          <div style="font-size:12px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">Advisor Note</div>
+          <div style="font-size:13px;color:var(--muted2);line-height:1.6">These materials are designed to help you explain alternative investments in plain terms. Always review with compliance before sharing externally.</div>
+        </div>
+      </div>
+      <div class="modal-tab-panel" id="tab-docs">
+
+        <!-- AUTOMATION WORKFLOW VISUALIZATION -->
+        <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:20px 22px;margin-bottom:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+            <div>
+              <div style="font-size:13px;font-weight:600;margin-bottom:3px">Subscription Document Workflow</div>
+              <div style="font-size:12px;color:var(--muted)">Automated field mapping from platform data into DocuSign — eliminating manual entry</div>
+            </div>
+            <span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)">In Development</span>
+          </div>
+          <div class="workflow-steps" id="doc-workflow-steps">
+        </div>
+
+        <!-- DOCUMENTS LIST -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);padding:4px 0 2px">Core Documents</div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Private Placement Memorandum</div><div class="doc-meta">PDF · 2.4 MB · Updated May 2026</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Subscription Agreement</div><div class="doc-meta">PDF · 1.1 MB · Requires e-signature</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">Sign →</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Investor Accreditation Form</div><div class="doc-meta">PDF · 340 KB · Completed ✓</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Fund Fact Sheet</div><div class="doc-meta">PDF · 420 KB · Updated May 2026 · Share internally</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);padding:8px 0 2px">Financial & Tax</div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Financial Projections</div><div class="doc-meta">XLSX · 890 KB · Updated Apr 2026</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">K-1 Tax Form</div><div class="doc-meta">PDF · Issued annually · 2025 form available</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+          <div class="doc-row"><div class="doc-info"><div><div class="doc-name">Capital Call Notice</div><div class="doc-meta">PDF · 180 KB · Scheduled Jun 1, 2026</div></div></div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px">⬇ Download</button><button class="btn btn-ghost" style="padding:6px 14px;font-size:12px;color:var(--gold);border-color:var(--gold-border)">✉ Send</button></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Commitment Submitted</div>
+    <div class="success-sub">Your capital commitment has been received and is pending final confirmation. You'll receive an email with next steps including subscription documents.</div>
+    <div class="success-ref" id="success-ref">REF: MRK-2026-00847</div>
+    <button class="btn btn-gold" style="width:100%;margin-bottom:10px" onclick="closeSuccess()">Back to Deals</button>
+    <button class="btn btn-ghost" style="width:100%" onclick="showPage('portfolio');closeSuccess()">View Portfolio</button>
+  </div>
+</div>
+
+<script>
+const portfolioClients = {
+  all: {
+    meta: 'Alternative investments under management · 12 clients invested',
+    invested: '$4.2M', gain: '+$841K', positions: '5', positionsSub: 'Active & closed',
+    title: 'All Client Positions',
+    rows: [
+      { company:'Anthropic', sector:'AI Safety', stage:'<span class="pill pill-blue">Series E</span>', invested:'$750K', val:'$940K', ret:'td-gain|+$190K (+25.3%)', tvpi:'1.25x', irr:'td-gain|31.4%', workflow:'pill-yellow|Awaiting Signature' },
+      { company:'Stripe', sector:'Fintech', stage:'<span class="pill pill-blue">Growth</span>', invested:'$1.2M', val:'$1.54M', ret:'td-gain|+$340K (+28.3%)', tvpi:'1.28x', irr:'td-gain|27.9%', workflow:'orange|Capital Call Due' },
+      { company:'SpaceX', sector:'Aerospace', stage:'<span class="pill pill-muted">Late Stage</span>', invested:'$1.8M', val:'$2.07M', ret:'td-gain|+$270K (+15.0%)', tvpi:'1.15x', irr:'td-gain|14.8%', workflow:'pill-green|Subscription Approved' },
+      { company:'Databricks', sector:'AI Infrastructure', stage:'<span class="pill pill-blue">Series I</span>', invested:'$450K', val:'$491K', ret:'td-gain|+$41K (+9.1%)', tvpi:'1.09x', irr:'td-gain|8.8%', workflow:'pill-blue|KYC Review' },
+      { company:'Climeworks', sector:'Climate Tech', stage:'<span class="pill pill-muted">Closed</span>', invested:'$320K', val:'$320K', ret:'muted|Pending exit', tvpi:'muted|—', irr:'muted|—', workflow:'pill-muted|Exited' }
+    ]
+  },
+  sarah: {
+    meta: 'Sarah Chen · $2.4M AUM · Fully onboarded',
+    invested: '$750K', gain: '+$190K', positions: '1', positionsSub: 'Active position',
+    title: "Sarah Chen's Positions",
+    snapshot: { name:'Sarah Chen', aum:'$2.4M AUM · Trust Account', avatar:'SC', accred:'Verified', kyc:'Complete', sub:'Signed', eligible:'Eligible' },
+    rows: [
+      { company:'Anthropic', sector:'AI Safety', stage:'<span class="pill pill-blue">Series E</span>', invested:'$750K', val:'$940K', ret:'td-gain|+$190K (+25.3%)', tvpi:'1.25x', irr:'td-gain|31.4%', workflow:'pill-yellow|Awaiting Signature' }
+    ]
+  },
+  michael: {
+    meta: 'Michael Torres · $1.1M AUM · KYC in progress',
+    invested: '$1.2M', gain: '+$340K', positions: '1', positionsSub: 'Active position',
+    title: "Michael Torres's Positions",
+    snapshot: { name:'Michael Torres', aum:'$1.1M AUM · Individual Taxable', avatar:'MT', accred:'Verified', kyc:'In Progress', sub:'Pending', eligible:'Not Yet' },
+    rows: [
+      { company:'Stripe', sector:'Fintech', stage:'<span class="pill pill-blue">Growth</span>', invested:'$1.2M', val:'$1.54M', ret:'td-gain|+$340K (+28.3%)', tvpi:'1.28x', irr:'td-gain|27.9%', workflow:'orange|Capital Call Due' }
+    ]
+  },
+  jennifer: {
+    meta: 'Jennifer Walsh · $890K AUM · Accreditation pending',
+    invested: '$0', gain: '$0', positions: '0', positionsSub: 'No active positions',
+    title: "Jennifer Walsh's Positions",
+    snapshot: { name:'Jennifer Walsh', aum:'$890K AUM · Individual Taxable', avatar:'JW', accred:'In Progress', kyc:'Pending', sub:'Pending', eligible:'Not Yet' },
+    rows: []
+  },
+  robert: {
+    meta: 'Robert Kim · $3.2M AUM · Signature required',
+    invested: '$2.25M', gain: '+$311K', positions: '2', positionsSub: 'Active positions',
+    title: "Robert Kim's Positions",
+    snapshot: { name:'Robert Kim', aum:'$3.2M AUM · Trust Account', avatar:'RK', accred:'Verified', kyc:'Complete', sub:'Action Required', eligible:'Eligible' },
+    rows: [
+      { company:'SpaceX', sector:'Aerospace', stage:'<span class="pill pill-muted">Late Stage</span>', invested:'$1.8M', val:'$2.07M', ret:'td-gain|+$270K (+15.0%)', tvpi:'1.15x', irr:'td-gain|14.8%', workflow:'pill-green|Subscription Approved' },
+      { company:'Databricks', sector:'AI Infrastructure', stage:'<span class="pill pill-blue">Series I</span>', invested:'$450K', val:'$491K', ret:'td-gain|+$41K (+9.1%)', tvpi:'1.09x', irr:'td-gain|8.8%', workflow:'pill-blue|KYC Review' }
+    ]
+  }
+};
+
+function selectPortfolioClient(id) {
+  const c = portfolioClients[id];
+  if (!c) return;
+  document.getElementById('portfolio-meta').textContent = c.meta;
+  document.getElementById('p-stat-invested').textContent = c.invested;
+  document.getElementById('p-stat-gain').textContent = c.gain;
+  document.getElementById('p-stat-positions').textContent = c.positions;
+  document.getElementById('p-stat-positions-sub').textContent = c.positionsSub;
+  document.getElementById('portfolio-table-title').textContent = c.title;
+
+  const snapshot = document.getElementById('client-snapshot');
+  if (id !== 'all' && c.snapshot) {
+    snapshot.style.display = 'block';
+    document.getElementById('snapshot-avatar').textContent = c.snapshot.avatar;
+    document.getElementById('snapshot-name').textContent = c.snapshot.name;
+    document.getElementById('snapshot-aum').textContent = c.snapshot.aum;
+    const statusColor = (s) => s === 'Verified' || s === 'Complete' || s === 'Signed' || s === 'Eligible' ? 'var(--green)' : s === 'In Progress' || s === 'Action Required' ? 'var(--gold)' : 'var(--red)';
+    document.getElementById('snapshot-accred').innerHTML = `<span style="color:${statusColor(c.snapshot.accred)}">${c.snapshot.accred}</span>`;
+    document.getElementById('snapshot-kyc').innerHTML = `<span style="color:${statusColor(c.snapshot.kyc)}">${c.snapshot.kyc}</span>`;
+    document.getElementById('snapshot-sub').innerHTML = `<span style="color:${statusColor(c.snapshot.sub)}">${c.snapshot.sub}</span>`;
+    document.getElementById('snapshot-eligible').innerHTML = `<span style="color:${statusColor(c.snapshot.eligible)}">${c.snapshot.eligible}</span>`;
+  } else {
+    snapshot.style.display = 'none';
+  }
+
+  const tbody = document.getElementById('portfolio-tbody');
+  if (c.rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px">No active positions for this client</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = c.rows.map(r => {
+    const retParts = r.ret.split('|');
+    const tvpiParts = typeof r.tvpi === 'string' && r.tvpi.includes('|') ? r.tvpi.split('|') : ['gold', r.tvpi];
+    const irrParts = r.irr.split('|');
+    const wfParts = r.workflow.split('|');
+    const wfClass = wfParts[0] === 'orange' ? 'style="background:rgba(251,191,36,0.1);color:#FBB024"' : `class="pill ${wfParts[0]}"`;
+    return `<tr>
+      <td><div class="td-company"><div><div class="td-name">${r.company}</div><div class="td-sector">${r.sector}</div></div></div></td>
+      <td>${r.stage}</td>
+      <td>${r.invested}</td>
+      <td>${r.val}</td>
+      <td ${retParts[0] === 'td-gain' ? 'class="td-gain"' : `style="color:var(--muted)"`}>${retParts[1]}</td>
+      <td style="color:var(--gold);font-weight:600">${tvpiParts[tvpiParts.length-1]}</td>
+      <td ${irrParts[0] === 'td-gain' ? 'class="td-gain"' : `style="color:var(--muted)"`}>${irrParts[1]}</td>
+      <td><span ${wfClass}>${wfParts[1]}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function searchPortfolioClient(val) {
+  const lower = val.toLowerCase();
+  const match = Object.keys(portfolioClients).find(k => k !== 'all' && portfolioClients[k].snapshot?.name.toLowerCase().includes(lower));
+  if (match) selectPortfolioClient(match);
+}
+
+// initialization moved to end of script
+
+let globalClient = 'self';
+
+const clientWorkflows = {
+  self:     [{label:'Committed',sub:'—',done:false},{label:'Docs Sent',sub:'—',done:false},{label:'Awaiting Signature',sub:'—',done:false},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}],
+  sarah:    [{label:'Committed',sub:'May 1',done:true},{label:'Docs Sent',sub:'May 2',done:true},{label:'Awaiting Signature',sub:'May 3',done:true},{label:'KYC Review',sub:'May 4',done:true},{label:'Approved',sub:'May 5',done:true}],
+  michael:  [{label:'Committed',sub:'May 3',done:true},{label:'Docs Sent',sub:'May 4',done:true},{label:'Awaiting Signature',sub:'Due May 10',done:false,active:true},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}],
+  jennifer: [{label:'Committed',sub:'—',done:false},{label:'Docs Sent',sub:'—',done:false},{label:'Awaiting Signature',sub:'—',done:false},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}],
+  robert:   [{label:'Committed',sub:'Apr 28',done:true},{label:'Docs Sent',sub:'Apr 29',done:true},{label:'Awaiting Signature',sub:'Due May 8',done:false,active:true},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}]
+};
+
+function updateDocWorkflow() {
+  const stepsEl = document.getElementById('doc-workflow-steps');
+  if (!stepsEl) return;
+  const wf = clientWorkflows[globalClient] || clientWorkflows.self;
+  stepsEl.innerHTML = wf.map((s,i) => {
+    const cls = s.done ? 'done' : (s.active ? 'active' : 'pending');
+    return `<div class="workflow-step ${cls}"><div class="ws-dot">${s.done?'✓':(i+1)}</div><div class="ws-label">${s.label}</div><div class="ws-sub">${s.sub}</div></div>`;
+  }).join('');
+}
+
+function showClientDropdown() {
+  document.getElementById('client-dropdown').style.display = 'block';
+}
+
+function filterClientDropdown(val) {
+  const opts = document.querySelectorAll('.client-option');
+  opts.forEach(o => {
+    if (o.dataset.value === 'self') { o.classList.remove('hidden'); return; }
+    o.classList.toggle('hidden', !o.textContent.toLowerCase().includes(val.toLowerCase()));
+  });
+  document.getElementById('client-dropdown').style.display = 'block';
+}
+
+function pickClient(val, label) {
+  globalClient = val;
+  document.getElementById('client-search-input').value = label;
+  document.getElementById('client-dropdown').style.display = 'none';
+  setGlobalClient(val);
+  updateDocWorkflow();
+}
+
+document.addEventListener('click', function(e) {
+  if (!document.getElementById('client-search-wrap').contains(e.target)) {
+    document.getElementById('client-dropdown').style.display = 'none';
+  }
+});
+
+function setGlobalClient(val) {
+  globalClient = val;
+  const investSelect = document.getElementById('client-select');
+  if (investSelect) {
+    investSelect.value = val === 'self' ? 'sarah' : val;
+    onClientChange();
+  }
+  if (val !== 'self') selectPortfolioClient(val);
+  updateDocWorkflow();
+  // Update modal client context if open
+  const nameEl = document.getElementById('modal-client-name');
+  if (nameEl) {
+    const clientLabels = {
+      self: { name: 'My Account', status: 'Personal', color: 'var(--muted)', bg: 'var(--surface2)' },
+      sarah: { name: 'Sarah Chen', status: 'Accredited ✓', color: 'var(--green)', bg: 'var(--green-dim)' },
+      michael: { name: 'Michael Torres', status: 'KYC In Progress', color: 'var(--gold)', bg: 'var(--gold-dim)' },
+      jennifer: { name: 'Jennifer Walsh', status: 'Not Yet Eligible', color: 'var(--red)', bg: 'var(--red-dim)' },
+      robert: { name: 'Robert Kim', status: 'Action Required', color: 'var(--gold)', bg: 'var(--gold-dim)' }
+    };
+    const cl = clientLabels[val] || clientLabels.self;
+    nameEl.textContent = cl.name;
+    const statusEl = document.getElementById('modal-client-status');
+    if (statusEl) { statusEl.textContent = cl.status; statusEl.style.color = cl.color; statusEl.style.background = cl.bg; }
+  }
+}
+
+function setMode(mode) {
+  if (mode === 'light') {
+    document.body.classList.add('light-mode');
+    document.getElementById('btn-light').classList.add('active');
+    document.getElementById('btn-dark').classList.remove('active');
+  } else {
+    document.body.classList.remove('light-mode');
+    document.getElementById('btn-dark').classList.add('active');
+    document.getElementById('btn-light').classList.remove('active');
+  }
+}
+
+const clients = {
+  sarah: {
+    name: 'Sarah Chen', aum: '$2.4M AUM',
+    accreditation: { status: 'done', label: 'Complete', desc: 'Net worth exceeds $1M — verified May 2026' },
+    suitability: { status: 'done', label: 'Complete', desc: 'High risk tolerance, 7+ yr horizon confirmed' },
+    kyc: { status: 'done', label: 'Complete', desc: 'Identity verified — all documents on file' },
+    subscription: { status: 'done', label: 'Complete', desc: 'Agreement signed May 3, 2026' },
+    eligible: true,
+    workflow: [{label:'Committed',sub:'May 1',done:true},{label:'Docs Sent',sub:'May 2',done:true},{label:'Awaiting Signature',sub:'May 3',done:true},{label:'KYC Review',sub:'May 4',done:true},{label:'Approved',sub:'May 5',done:true}],
+    accounts: ['Individual Taxable — ••4821','Roth IRA — ••2290','Trust Account — ••7741']
+  },
+  michael: {
+    name: 'Michael Torres', aum: '$1.1M AUM',
+    accreditation: { status: 'done', label: 'Complete', desc: 'Individual income exceeds $200K — verified Apr 2026' },
+    suitability: { status: 'done', label: 'Complete', desc: 'Moderate-high risk tolerance, 5+ yr horizon' },
+    kyc: { status: 'active', label: 'In Progress', desc: 'Identity documents under review — est. 2 business days' },
+    subscription: { status: 'pending', label: 'Pending', desc: 'Awaiting KYC completion before signing' },
+    eligible: false,
+    workflow: [{label:'Committed',sub:'May 3',done:true},{label:'Docs Sent',sub:'May 4',done:true},{label:'Awaiting Signature',sub:'Due May 10',done:false,active:true},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}],
+    accounts: ['Individual Taxable — ••8832','IRA — ••5510']
+  },
+  jennifer: {
+    name: 'Jennifer Walsh', aum: '$890K AUM',
+    accreditation: { status: 'active', label: 'In Progress', desc: 'Documentation submitted — under compliance review' },
+    suitability: { status: 'done', label: 'Complete', desc: 'Risk profile on file — moderate tolerance' },
+    kyc: { status: 'pending', label: 'Pending', desc: 'KYC will begin after accreditation is confirmed' },
+    subscription: { status: 'pending', label: 'Pending', desc: 'Cannot proceed until accreditation is approved' },
+    eligible: false,
+    workflow: [{label:'Committed',sub:'—',done:false},{label:'Docs Sent',sub:'—',done:false},{label:'Awaiting Signature',sub:'—',done:false},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}],
+    accounts: ['Individual Taxable — ••3371']
+  },
+  robert: {
+    name: 'Robert Kim', aum: '$3.2M AUM',
+    accreditation: { status: 'done', label: 'Complete', desc: 'Net worth exceeds $1M — verified Jan 2026' },
+    suitability: { status: 'done', label: 'Complete', desc: 'Aggressive risk tolerance, 10+ yr horizon confirmed' },
+    kyc: { status: 'done', label: 'Complete', desc: 'Identity verified — all documents on file' },
+    subscription: { status: 'active', label: 'Action Required', desc: 'Subscription agreement ready — signature needed' },
+    eligible: true,
+    workflow: [{label:'Committed',sub:'Apr 28',done:true},{label:'Docs Sent',sub:'Apr 29',done:true},{label:'Awaiting Signature',sub:'Due May 8',done:false,active:true},{label:'KYC Review',sub:'—',done:false},{label:'Approved',sub:'—',done:false}],
+    accounts: ['Trust Account — ••9901','Individual Taxable — ••1122','Roth IRA — ••4477']
+  }
+};
+
+function onClientChange() {
+  const id = globalClient === 'self' ? 'sarah' : globalClient;
+  const c = clients[id];
+  if (!c) return;
+
+  // Update locked client display
+  const clientLabels = {
+    self: { name: 'My Account', status: 'Personal', color: 'var(--muted)', bg: 'var(--surface2)' },
+    sarah: { name: 'Sarah Chen', status: 'Accredited ✓', color: 'var(--green)', bg: 'var(--green-dim)' },
+    michael: { name: 'Michael Torres', status: 'KYC In Progress', color: 'var(--gold)', bg: 'var(--gold-dim)' },
+    jennifer: { name: 'Jennifer Walsh', status: 'Not Yet Eligible', color: 'var(--red)', bg: 'var(--red-dim)' },
+    robert: { name: 'Robert Kim', status: 'Action Required', color: 'var(--gold)', bg: 'var(--gold-dim)' }
+  };
+  const cl = clientLabels[globalClient] || clientLabels.self;
+  const nameEl = document.getElementById('invest-client-name');
+  const badgeEl = document.getElementById('invest-client-status-badge');
+  if (nameEl) nameEl.textContent = cl.name;
+  if (badgeEl) { badgeEl.textContent = cl.status; badgeEl.style.color = cl.color; badgeEl.style.background = cl.bg; }
+  const icons = {done:'✓',active:'!',pending:'—'};
+  const rows = [
+    {check:'oc-accred-check',desc:'oc-accred-desc',status:'oc-accred-status',data:c.accreditation},
+    {check:'oc-suitability-check',desc:'oc-suitability-desc',status:'oc-suitability-status',data:c.suitability},
+    {check:'oc-kyc-check',desc:'oc-kyc-desc',status:'oc-kyc-status',data:c.kyc},
+    {check:'oc-sub-check',desc:'oc-sub-desc',status:'oc-sub-status',data:c.subscription}
+  ];
+  rows.forEach(r => {
+    document.getElementById(r.check).className = 'oc-check ' + r.data.status;
+    document.getElementById(r.check).textContent = icons[r.data.status];
+    document.getElementById(r.desc).textContent = r.data.desc;
+    document.getElementById(r.status).className = 'oc-status ' + r.data.status;
+    document.getElementById(r.status).textContent = r.data.label;
+  });
+  document.getElementById('client-eligible-badge').innerHTML = c.eligible
+    ? '<span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px;background:var(--green-dim);color:var(--green)">Eligible to Invest</span>'
+    : '<span style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:4px;background:var(--red-dim);color:var(--red)">Not Yet Eligible</span>';
+  document.getElementById('workflow-steps').innerHTML = c.workflow.map((s,i) => {
+    const cls = s.done ? 'done' : (s.active ? 'active' : 'pending');
+    return `<div class="workflow-step ${cls}"><div class="ws-dot">${s.done?'✓':(i+1)}</div><div class="ws-label">${s.label}</div><div class="ws-sub">${s.sub}</div></div>`;
+  }).join('');
+  document.getElementById('account-select').innerHTML = c.accounts.map(a => `<option>${a}</option>`).join('');
+  const banner = document.getElementById('invest-suitability-banner');
+  const btn = document.getElementById('commit-btn');
+  if (c.eligible) {
+    banner.innerHTML = `<div class="suitability-check"><span style="font-size:16px">✓</span>${c.name} is verified and eligible to participate in this offering</div>`;
+    btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+  } else {
+    const blocking = c.accreditation.status !== 'done' ? 'Accreditation' : 'KYC Verification';
+    banner.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--red-dim);border:1px solid rgba(239,68,68,0.2);border-radius:8px;font-size:13px;color:var(--red);font-weight:500"><span>✕</span>${c.name} cannot invest until ${blocking} is complete</div>`;
+    btn.disabled = true; btn.style.opacity = '0.4'; btn.style.cursor = 'not-allowed';
+  }
+}
+const API_KEY = 'partner_pdSd7oOqX3Caf9AVfEGvcoF8+RXmxu4p2jdrXAlvr2o=';
+const ANDURIL_SPV_ID = 'd9d6f43c-1aeb-42b6-9f29-0886bd2699a9';
+
+async function fetchAndurilSPV() {
+  try {
+    const res = await fetch(`https://demo-api.monark-markets.com/primary/v1/spv/${ANDURIL_SPV_ID}`, {
+      headers: {
+        'x-api-key': API_KEY,
+        'Content-Type': 'application/json'
+      }
+    });
+    const data = await res.json();
+    console.log('Anduril SPV data:', data);
+    return data;
+  } catch(e) {
+    console.log('API error:', e);
+    return null;
+  }
+}
+
+fetchAndurilSPV();
+const deals = {
+  anthropic: {
+    logo:'A', logoBg:'linear-gradient(135deg,#FF6B35,#C23B22)',
+    company:'Anthropic', tagline:'AI Safety · Series E · San Francisco, CA',
+    val:'$18B', status:'<span class="deal-status status-open">Open</span>',
+    overview:'Anthropic is an AI safety company building reliable, interpretable, and steerable AI systems. Founded by former OpenAI researchers, the company has raised over $7B from Google, Spark Capital, and others. Their flagship model Claude competes directly with GPT-4 across enterprise and consumer use cases. Revenue growing 400% YoY with major enterprise contracts in financial services, healthcare, and government.',
+    ai:'This deal offers exposure to one of the two dominant frontier AI labs. Anthropic\'s safety-first positioning creates a durable moat as enterprise procurement increasingly requires explainability and compliance. At $18B with $400M+ ARR and 400% growth, entry multiple is aggressive but defensible. Key risks: compute cost structure and OpenAI competition. Best suited for clients with a 5+ year horizon and high risk tolerance.',
+    info:[{label:'Entry Valuation',val:'$18B',gold:true},{label:'Projected IPO Val.',val:'$35B',gold:true},{label:'Implied Upside',val:'+94%',gold:true},{label:'Min. Investment',val:'$25,000'},{label:'Target IRR',val:'32%'},{label:'Close Date',val:'Jul 31, 2026'}],
+    highlights:[{icon:'',label:'Backers',text:'Google, Spark Capital, Salesforce Ventures — $7.3B raised to date'},{icon:'',label:'Growth',text:'400% YoY revenue growth with major enterprise contracts in FS and healthcare'},{icon:'',label:'Moat',text:'Safety-first differentiation increasingly required for enterprise procurement'},{icon:'',label:'Exit Path',text:'IPO anticipated 2026–2027 or strategic acquisition by major cloud provider'}]
+  },
+  stripe: {
+    logo:'S', logoBg:'linear-gradient(135deg,#635BFF,#3B35CC)',
+    company:'Stripe', tagline:'Fintech · Growth Stage · San Francisco, CA',
+    val:'$65B', status:'<span class="deal-status status-closing">Closing Jun 15</span>',
+    overview:'Stripe is the global payments infrastructure used by millions of businesses to accept payments and manage money. Processing hundreds of billions in payment volume annually, Stripe has expanded into tax, banking-as-a-service, and business financing. With a long-anticipated IPO approaching in late 2026, this represents one of the last opportunities to participate at a pre-public valuation.',
+    ai:'Stripe is a rare combination of proven cash flow generation and remaining growth runway. At $65B they are pricing at a premium to public comps, but the IPO discount justifies it — historically these deals price 15–25% below public debut. Key risk is IPO timing uncertainty and competition from Adyen. For clients seeking near-term liquidity alternatives with a defined 12–18 month exit horizon, this is a high-conviction position.',
+    info:[{label:'Entry Valuation',val:'$65B',gold:true},{label:'Projected IPO Val.',val:'$90B',gold:true},{label:'Implied Upside',val:'+38%',gold:true},{label:'Min. Investment',val:'$50,000'},{label:'Target IRR',val:'28%'},{label:'Close Date',val:'Jun 15, 2026'}],
+    highlights:[{icon:'',label:'Scale',text:'Processes $1T+ in annual payment volume across 120+ countries'},{icon:'',label:'IPO',text:'IPO roadshow expected Q3 2026 — one of the most anticipated listings of the decade'},{icon:'',label:'Products',text:'Expanded into tax, banking-as-a-service, and business lending beyond core payments'},{icon:'',label:'Revenue',text:'$6B+ revenue run rate with improving EBITDA margins approaching profitability'}]
+  },
+  spacex: {
+    logo:'S', logoBg:'linear-gradient(135deg,#1A1A2E,#16213E)',
+    company:'SpaceX', tagline:'Aerospace & Defense · Late Stage · Hawthorne, CA',
+    val:'$210B', status:'<span class="deal-status status-open">Open</span>',
+    overview:'SpaceX is the world\'s leading private aerospace company, operating the Falcon 9 and Starship systems and the Starlink satellite constellation. With 200+ successful launches annually and Starlink surpassing 3M subscribers at $8B+ ARR, SpaceX has diversified well beyond launch contracts. Elon Musk has confirmed no IPO plans for the core business — private access is the only path.',
+    ai:'SpaceX is the most complex deal in this pipeline. At $210B the valuation is massive, but Starlink alone at current ARR supports $80–100B, and the launch business adds $40B+ conservatively. Risk is binary on Starship — success expands TAM to multi-planetary; failure is survivable but reprices 30–40%. Best fit for ultra-high-net-worth clients with true 7–10 year horizon. Not suitable for near-term liquidity needs.',
+    info:[{label:'Entry Valuation',val:'$210B',gold:true},{label:'Projected IPO Val.',val:'N/A — No IPO Planned'},{label:'Implied Upside',val:'Starlink Split Est. +40%',gold:true},{label:'Min. Investment',val:'$100,000'},{label:'Target IRR',val:'24%'},{label:'Liquidity',val:'7–10 yr'}],
+    highlights:[{icon:'',label:'Starlink',text:'3M+ subscribers with $8B+ ARR growing 60% YoY — valued independently at $80B+'},{icon:'',label:'Dominance',text:'Controls 60%+ of global orbital launch market with reusable rocket technology'},{icon:'',label:'TAM',text:'Starship opens point-to-point global logistics and Mars colonization revenue streams'},{icon:'',label:'Scarcity',text:'No IPO planned — private market access is the only way to participate'}]
+  },
+  databricks: {
+    logo:'D', logoBg:'linear-gradient(135deg,#FF3621,#CC2200)',
+    company:'Databricks', tagline:'AI Infrastructure · Series I · San Francisco, CA',
+    val:'$62B', status:'<span class="deal-status status-open">Open</span>',
+    overview:'Databricks is the Data + AI company used by 60% of the Fortune 500 to build, train, and deploy AI at scale. Their Lakehouse Platform unifies data engineering, analytics, and ML into one open platform. With $1.6B in ARR growing 50% YoY and 140%+ net revenue retention, Databricks is the infrastructure layer beneath the enterprise AI boom.',
+    ai:'Best-in-class enterprise data infrastructure with top-line growth and sticky retention. 140%+ NRR means existing customers keep spending more. The open-source Delta Lake moat creates switching costs Snowflake and AWS can\'t easily overcome. At $62B entry with $1.6B ARR you\'re paying ~39x revenue — expensive but reasonable for a category leader with this profile. IPO expected 2026.',
+    info:[{label:'Entry Valuation',val:'$62B',gold:true},{label:'Projected IPO Val.',val:'$85B',gold:true},{label:'Implied Upside',val:'+37%',gold:true},{label:'Min. Investment',val:'$25,000'},{label:'Target IRR',val:'35%'},{label:'Close Date',val:'Aug 15, 2026'}],
+    highlights:[{icon:'',label:'Enterprise',text:'60% of Fortune 500 on platform — sticky contracts with 140%+ net revenue retention'},{icon:'',label:'ARR Growth',text:'$1.6B ARR growing 50% YoY — one of the fastest-growing enterprise software companies'},{icon:'',label:'Open Source',text:'Delta Lake and Apache Spark moat creates deep switching costs vs. proprietary solutions'},{icon:'',label:'AI Tailwind',text:'Every enterprise AI initiative runs on data infrastructure — positioned at the center of the stack'}]
+  },
+  revolution: {
+    logo:'R', logoBg:'linear-gradient(135deg,#00B4D8,#0077B6)',
+    company:'Revolution Medicines', tagline:'Biotech · Clinical Stage · Redwood City, CA',
+    val:'$4.2B', status:'<span class="deal-status status-open">Open</span>',
+    overview:'Revolution Medicines is developing RAS-targeted therapies for some of the most difficult-to-treat cancers. Their lead program targets KRAS mutations — found in 25% of all human cancers — a target previously considered undruggable. With FDA Fast Track designation and Phase 2 data showing breakthrough response rates, the company sits at a major inflection point.',
+    ai:'Highest risk/highest reward deal in this pipeline. Biotech SPVs require clients who understand binary outcomes — Phase 3 success could 5–10x the position; a safety signal could erase most of it. The KRAS thesis is scientifically validated and the $4.2B entry is reasonable for the pipeline value. Best suited for sophisticated clients with existing biotech exposure. Do not recommend for conservative or near-term liquidity clients.',
+    info:[{label:'Entry Valuation',val:'$4.2B',gold:true},{label:'Projected IPO Val.',val:'$8–12B',gold:true},{label:'Implied Upside',val:'+90–185%',gold:true},{label:'Min. Investment',val:'$25,000'},{label:'Target IRR',val:'41%'},{label:'FDA Status',val:'Fast Track'}],
+    highlights:[{icon:'',label:'Target',text:'KRAS mutations in 25% of all human cancers — previously considered undruggable'},{icon:'',label:'FDA Status',text:'Fast Track designation with Breakthrough Therapy potential — accelerated review pathway'},{icon:'',label:'Market',text:'$20B+ addressable market with no approved KRAS inhibitor — first mover advantage'},{icon:'',label:'Pipeline',text:'Three programs in active Phase 2 trials with Phase 3 registration study planned 2026'}]
+  }
+};
+
+const sidebars = {
+  browse: ``,
+  portfolio: `
+    <div class="sidebar-section">Clients</div>
+    <div class="sidebar-item active" onclick="selectPortfolioClient('all')"><span class="icon">◈</span>All Clients<span class="sidebar-badge">4</span></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-item" onclick="selectPortfolioClient('sarah')">Sarah Chen<span style="margin-left:auto;font-size:10px;color:var(--green);font-weight:600">●</span></div>
+    <div class="sidebar-item" onclick="selectPortfolioClient('michael')">Michael Torres<span style="margin-left:auto;font-size:10px;color:var(--gold);font-weight:600">●</span></div>
+    <div class="sidebar-item" onclick="selectPortfolioClient('jennifer')">Jennifer Walsh<span style="margin-left:auto;font-size:10px;color:var(--red);font-weight:600">●</span></div>
+    <div class="sidebar-item" onclick="selectPortfolioClient('robert')">Robert Kim<span style="margin-left:auto;font-size:10px;color:var(--gold);font-weight:600">●</span></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Status Key</div>
+    <div style="padding:6px 10px;font-size:11px;color:var(--muted);line-height:1.8">
+      <span style="color:var(--green)">●</span> Fully onboarded<br>
+      <span style="color:var(--gold)">●</span> Action required<br>
+      <span style="color:var(--red)">●</span> Not yet eligible
+    </div>
+  `,
+  dashboard: `
+    <div class="sidebar-section">Actions Required</div>
+    <div class="sidebar-item" style="color:var(--gold)">Signatures Pending<span class="sidebar-badge" style="background:var(--gold);color:#0A0B0E">2</span></div>
+    <div class="sidebar-item" style="color:var(--gold)">Capital Calls Due<span class="sidebar-badge" style="background:var(--gold);color:#0A0B0E">1</span></div>
+    <div class="sidebar-item">KYC In Progress<span class="sidebar-badge">1</span></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Quick Links</div>
+    <div class="sidebar-item" onclick="showPage('browse')">Private Markets</div>
+    <div class="sidebar-item" onclick="showPage('portfolio')">Portfolio</div>
+    <div class="sidebar-item" onclick="showPage('clients')">Clients</div>
+  `,
+  clients: `
+    <div class="sidebar-section">My Clients</div>
+    <div class="sidebar-item">Sarah Chen<span style="margin-left:auto;font-size:10px;color:var(--green);font-weight:600">●</span></div>
+    <div class="sidebar-item">Michael Torres<span style="margin-left:auto;font-size:10px;color:var(--gold);font-weight:600">●</span></div>
+    <div class="sidebar-item">Jennifer Walsh<span style="margin-left:auto;font-size:10px;color:var(--red);font-weight:600">●</span></div>
+    <div class="sidebar-item">Robert Kim<span style="margin-left:auto;font-size:10px;color:var(--gold);font-weight:600">●</span></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Filter By Status</div>
+    <div class="sidebar-item"><span style="color:var(--green)">●</span> Fully Onboarded</div>
+    <div class="sidebar-item"><span style="color:var(--gold)">●</span> Action Required</div>
+    <div class="sidebar-item"><span style="color:var(--red)">●</span> Not Yet Eligible</div>
+  `
+};
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const map = {dashboard:0,browse:1,portfolio:2,clients:3};
+  document.querySelectorAll('.nav-link')[map[page]]?.classList.add('active');
+  document.getElementById('sidebar').innerHTML = sidebars[page] || '';
+  const sidebar = document.getElementById('sidebar');
+  const layout = document.querySelector('.layout');
+  if (!sidebars[page] || sidebars[page].trim() === '') {
+    sidebar.style.display = 'none';
+    layout.style.gridTemplateColumns = '1fr';
+  } else {
+    sidebar.style.display = '';
+    layout.style.gridTemplateColumns = '220px 1fr';
+  }
+}
+
+function openDeal(id) {
+  const d = deals[id];
+  if (!d) return;
+  document.getElementById('modal-company').textContent = d.company;
+  document.getElementById('modal-tagline').textContent = d.tagline;
+
+  // Set client context
+  const clientSelect = document.getElementById('global-client-select');
+  const clientVal = clientSelect ? clientSelect.value : 'self';
+  const clientLabels = {
+    self: { name: 'My Account', status: 'Personal', color: 'var(--muted)', bg: 'var(--surface2)' },
+    sarah: { name: 'Sarah Chen', status: 'Accredited ✓', color: 'var(--green)', bg: 'var(--green-dim)' },
+    michael: { name: 'Michael Torres', status: 'KYC In Progress', color: 'var(--gold)', bg: 'var(--gold-dim)' },
+    jennifer: { name: 'Jennifer Walsh', status: 'Not Yet Eligible', color: 'var(--red)', bg: 'var(--red-dim)' },
+    robert: { name: 'Robert Kim', status: 'Action Required', color: 'var(--gold)', bg: 'var(--gold-dim)' }
+  };
+  const cl = clientLabels[clientVal] || clientLabels.self;
+  document.getElementById('modal-client-name').textContent = cl.name;
+  const statusEl = document.getElementById('modal-client-status');
+  statusEl.textContent = cl.status;
+  statusEl.style.color = cl.color;
+  statusEl.style.background = cl.bg;
+  document.getElementById('modal-val').textContent = d.info.find(i => i.label === 'Close Date')?.val || 'Open-ended';
+  document.getElementById('modal-status-badge').innerHTML = d.status;
+  document.getElementById('modal-ai-text').textContent = d.ai;
+  document.getElementById('modal-overview').textContent = d.overview;
+  document.getElementById('modal-info-grid').innerHTML = d.info.map(i => `<div class="info-box"><div class="info-box-label">${i.label}</div><div class="info-box-val ${i.gold?'gold':''}">${i.val}</div></div>`).join('');
+  document.getElementById('modal-highlights').innerHTML = d.highlights.map(h => `<div class="highlight"><div class="highlight-text"><strong>${h.label}</strong>${h.text}</div></div>`).join('');
+  switchTabTo('overview');
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(updateDocWorkflow, 50);
+  onClientChange();
+}
+
+function closeModal(e) { if (e.target.id === 'modal-overlay') closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modal-overlay').classList.remove('open'); document.body.style.overflow = ''; }
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  switchTabTo(tab);
+}
+
+function switchTabTo(tab) {
+  document.querySelectorAll('.modal-tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function setFilter(el, type) {
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.deal-card').forEach(card => {
+    const show = type === 'all' || card.dataset.sector === type || card.dataset.status === type;
+    card.style.display = show ? '' : 'none';
+  });
+}
+
+function searchDeals(val) {
+  document.querySelectorAll('.deal-card').forEach(card => {
+    const name = card.querySelector('.deal-name')?.textContent.toLowerCase() || '';
+    const sector = card.querySelector('.deal-sector')?.textContent.toLowerCase() || '';
+    card.style.display = (name.includes(val.toLowerCase()) || sector.includes(val.toLowerCase())) ? '' : 'none';
+  });
+}
+
+function setAmount(amt) { document.getElementById('invest-amount').value = amt; updateSummary(); }
+
+function updateSummary() {
+  const amt = parseFloat(document.getElementById('invest-amount').value) || 0;
+  const fee = Math.round(amt * 0.005);
+  const total = amt + fee;
+  document.getElementById('sum-amount').textContent = '$' + amt.toLocaleString();
+  document.getElementById('sum-fee').textContent = '$' + fee.toLocaleString();
+  document.getElementById('sum-total').textContent = '$' + total.toLocaleString();
+}
+
+function submitInvestment() {
+  closeModalDirect();
+  document.getElementById('success-ref').textContent = 'REF: MRK-2026-0' + Math.floor(Math.random()*9000+1000);
+  document.getElementById('success-overlay').classList.add('open');
+}
+
+function closeSuccess() { document.getElementById('success-overlay').classList.remove('open'); }
+
+selectPortfolioClient('all');
+document.getElementById('sidebar').style.display = 'none';
+document.querySelector('.layout').style.gridTemplateColumns = '1fr';
+</script>
+</body>
+</html>
