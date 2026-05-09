@@ -1053,27 +1053,7 @@ function onClientChange() {
     btn.disabled = true; btn.style.opacity = '0.4'; btn.style.cursor = 'not-allowed';
   }
 }
-const API_KEY = 'partner_pdSd7oOqX3Caf9AVfEGvcoF8+RXmxu4p2jdrXAlvr2o=';
-const ANDURIL_SPV_ID = 'd9d6f43c-1aeb-42b6-9f29-0886bd2699a9';
 
-async function fetchAndurilSPV() {
-  try {
-    const res = await fetch(`https://demo-api.monark-markets.com/primary/v1/spv/${ANDURIL_SPV_ID}`, {
-      headers: {
-        'x-api-key': API_KEY,
-        'Content-Type': 'application/json'
-      }
-    });
-    const data = await res.json();
-    console.log('Anduril SPV data:', data);
-    return data;
-  } catch(e) {
-    console.log('API error:', e);
-    return null;
-  }
-}
-
-fetchAndurilSPV();
 const deals = {
   anthropic: {
     logo:'A', logoBg:'linear-gradient(135deg,#FF6B35,#C23B22)',
